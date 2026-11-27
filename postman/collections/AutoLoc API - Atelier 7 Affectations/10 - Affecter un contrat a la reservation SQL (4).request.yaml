@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/affectations/contrats?dateSignature=2027-02-20&dateDebut=2027-03-01&dateFin=2027-03-05"
+method: POST
+queryParams:
+  dateSignature: 2027-02-20
+  dateDebut: 2027-03-01
+  dateFin: 2027-03-05
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Statut 201', function () { pm.response.to.have.status(201); });
+      pm.test('Contrat lie a une reservation', function () { pm.expect(pm.response.json().reservationId).to.be.a('number'); });
+    language: text/javascript
+order: 10000

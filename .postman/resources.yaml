@@ -1,0 +1,14 @@
+# Use this workspace to collaborate
+workspace:
+  id: 575bcf5d-9287-41fd-8543-055fef8f1cb2
+
+localResources:
+  collections:
+    - ../src/main/java/tn/esprit/autoloc/postman/AutoLoc API - Atelier 7
+      Affectations
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/AutoLoc API - Atelier 7 Affectations: 1dcbcbfa-1b17-42e9-83b4-024dd1fc5c13

@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/affectations/reservations/{{reservationId}}/client?nom={{client2Nom}}&prenom={{client2Prenom}}"
+method: PUT
+queryParams:
+  nom: "{{client2Nom}}"
+  prenom: "{{client2Prenom}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Statut 200', function () { pm.response.to.have.status(200); });
+      pm.test('Client B affecte', function () { pm.expect(pm.response.json().clientNom).to.eql(pm.collectionVariables.get('client2Nom')); });
+    language: text/javascript
+order: 6000

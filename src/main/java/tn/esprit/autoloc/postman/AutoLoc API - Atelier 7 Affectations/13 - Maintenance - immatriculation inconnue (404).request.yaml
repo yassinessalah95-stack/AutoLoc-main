@@ -1,0 +1,11 @@
+$kind: http-request
+name: "13 - Maintenance : immatriculation inconnue (404)"
+url: "{{baseUrl}}/api/affectations/vehicules/ZZ-0000/maintenance?description=Test"
+method: POST
+queryParams:
+  description: Test
+scripts:
+  - type: afterResponse
+    code: pm.test('Statut 404', function () { pm.response.to.have.status(404); });
+    language: text/javascript
+order: 13000

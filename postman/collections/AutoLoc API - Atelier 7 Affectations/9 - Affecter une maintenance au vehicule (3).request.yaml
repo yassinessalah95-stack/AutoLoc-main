@@ -1,0 +1,12 @@
+$kind: http-request
+url: "{{baseUrl}}/api/affectations/vehicules/{{immat}}/maintenance?description=Vidange et controle des freins"
+method: POST
+queryParams:
+  description: Vidange et controle des freins
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Statut 201', function () { pm.response.to.have.status(201); });
+      pm.test('Statut MAINTENANCE', function () { pm.expect(pm.response.json().statut).to.eql('MAINTENANCE'); });
+    language: text/javascript
+order: 9000

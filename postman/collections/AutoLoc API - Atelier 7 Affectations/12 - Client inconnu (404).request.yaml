@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/affectations/reservations/{{reservationId}}/client?nom=Inconnu&prenom=Inconnu"
+method: PUT
+queryParams:
+  nom: Inconnu
+  prenom: Inconnu
+scripts:
+  - type: afterResponse
+    code: pm.test('Statut 404', function () { pm.response.to.have.status(404); });
+    language: text/javascript
+order: 12000

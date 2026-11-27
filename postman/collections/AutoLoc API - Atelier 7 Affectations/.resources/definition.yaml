@@ -1,0 +1,17 @@
+$kind: collection
+description: Executer d'abord sql/jeu-essai-atelier7.sql (equipements + reservation sans contrat) apres la requete 3.
+variables:
+  baseUrl: http://localhost:8081
+  equipementId: "1"
+  clientId: ""
+  clientNom: ""
+  clientPrenom: ""
+  email: ""
+  permis: ""
+  client2Nom: ""
+  client2Prenom: ""
+  email2: ""
+  permis2: ""
+  vehiculeId: ""
+  immat: ""
+  reservationId: ""

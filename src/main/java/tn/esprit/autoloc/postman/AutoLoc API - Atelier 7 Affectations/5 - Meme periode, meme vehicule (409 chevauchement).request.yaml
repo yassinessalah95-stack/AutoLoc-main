@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/affectations/reservations-avec-contrat"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dateDebut": "2027-06-03",
+      "dateFin": "2027-06-08",
+      "clientId": {{clientId}},
+      "vehiculeId": {{vehiculeId}},
+      "dateSignature": "2027-05-20"
+    }
+scripts:
+  - type: afterResponse
+    code: pm.test('Statut 409', function () { pm.response.to.have.status(409); });
+    language: text/javascript
+order: 5000

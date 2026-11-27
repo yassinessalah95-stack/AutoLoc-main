@@ -1,0 +1,30 @@
+$kind: http-request
+url: "{{baseUrl}}/api/clients"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nom": "{{clientNom}}",
+      "prenom": "{{clientPrenom}}",
+      "email": "{{email}}",
+      "telephone": "20123456",
+      "numPermis": "{{permis}}"
+    }
+scripts:
+  - type: beforeRequest
+    code: |-
+      const ts = Date.now();
+      pm.collectionVariables.set('clientNom','Nom'+ts);
+      pm.collectionVariables.set('clientPrenom','Prenom'+ts);
+      pm.collectionVariables.set('email','a'+ts+'@mail.tn');
+      pm.collectionVariables.set('permis','PA'+ts);
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Statut 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('clientId', pm.response.json().id);
+    language: text/javascript
+order: 1000

@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/affectations/reservations-avec-contrat"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "dateDebut": "2027-06-01",
+      "dateFin": "2027-06-05",
+      "clientId": {{clientId}},
+      "vehiculeId": {{vehiculeId}},
+      "dateSignature": "2027-05-20"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Statut 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('reservationId', pm.response.json().id);
+      pm.test('Contrat cree et valide', function () { const c = pm.response.json().contrat; pm.expect(c.valide).to.eql(true); });
+      pm.test('Montant calcule 85 x 4', function () { pm.expect(pm.response.json().contrat.montantTotal).to.eql(340); });
+      pm.test('Statut CONFIRMEE', function () { pm.expect(pm.response.json().statut).to.eql('CONFIRMEE'); });
+    language: text/javascript
+order: 4000

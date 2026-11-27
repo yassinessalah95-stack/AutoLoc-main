@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/vehicules"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "immatriculation": "{{immat}}",
+      "marque": "Renault",
+      "modele": "Clio",
+      "categorie": "CITADINE",
+      "tarifJournalier": 85.00,
+      "statut": "DISPONIBLE"
+    }
+scripts:
+  - type: beforeRequest
+    code: pm.collectionVariables.set('immat', 'TN-' + Date.now());
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test('Statut 201', function () { pm.response.to.have.status(201); });
+      pm.collectionVariables.set('vehiculeId', pm.response.json().id);
+    language: text/javascript
+order: 3000
