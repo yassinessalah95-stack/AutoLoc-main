@@ -30,4 +30,6 @@ public interface IReservationRepository extends JpaRepository<Reservation, Long>
                                 @Param("statuts") List<StatutReservation> statuts,
                                 @Param("debut") LocalDate debut,
                                 @Param("fin") LocalDate fin);
+    /** Reservations du statut donne dont la date de fin est strictement anterieure a la date indiquee. */
+    List<Reservation> findByStatutAndDateFinBefore(StatutReservation statut, LocalDate date);
 }
