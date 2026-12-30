@@ -31,6 +31,7 @@ public class ReservationWithContratRequestDTO {
     
     @NotNull(message = "Le montant total est obligatoire")
     @DecimalMin(value = "0.0", inclusive = false, message = "Le montant total doit être supérieur à 0")
+    @Digits(integer = 8, fraction = 2, message = "Le montant doit avoir au maximum 8 chiffres entiers et 2 décimales")
     private BigDecimal montantTotal;
     
     private boolean valide;

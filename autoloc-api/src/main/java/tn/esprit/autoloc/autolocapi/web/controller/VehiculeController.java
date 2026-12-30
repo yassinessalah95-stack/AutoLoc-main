@@ -78,7 +78,7 @@ public class VehiculeController {
     }
 
     @Operation(summary = "Lister les véhicules disponibles par ville, catégorie et période",
-            description = "Les deux dates sont incluses. Un véhicule est exclu dès qu'une réservation chevauche la période.")
+            description = "Les deux dates sont incluses. Un véhicule est exclu dès qu'une réservation en attente ou confirmée chevauche la période.")
     @GetMapping("/disponibles")
     public List<VehiculeDTO> findDisponiblesPourPeriode(
             @RequestParam String ville,

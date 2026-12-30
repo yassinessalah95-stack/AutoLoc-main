@@ -5,7 +5,7 @@
 
 USE autoloc_db;
 
--- Nettoyer les données existantes (optionnel)
+-- ATTENTION : ce bloc EFFACE TOUTES les données de la base autoloc_db avant d'insérer les données de test
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE paiement;
 TRUNCATE TABLE contrat;
@@ -53,9 +53,9 @@ INSERT INTO equipement (id_equipement, libelle) VALUES
 -- 5. VEHICULES
 -- ============================================================================
 INSERT INTO vehicule (id_vehicule, immatriculation, marque, modele, categorie, tarif_journalier, statut, agence_id_agence) VALUES
-(1, 'TN123', 'Renault', 'Clio', 'ECONOMIQUE', 50.00, 'DISPONIBLE', 1),
-(2, 'TN456', 'Peugeot', '308', 'INTERMEDIAIRE', 80.00, 'DISPONIBLE', 1),
-(3, 'TN789', 'Mercedes', 'Classe C', 'LUXE', 150.00, 'EN_MAINTENANCE', 2);
+(1, 'TN123', 'Renault', 'Clio', 'CITADINE', 50.00, 'DISPONIBLE', 1),
+(2, 'TN456', 'Peugeot', '308', 'BERLINE', 80.00, 'DISPONIBLE', 1),
+(3, 'TN789', 'Mercedes', 'Classe C', 'BERLINE', 150.00, 'MAINTENANCE', 2);
 
 -- ============================================================================
 -- 6. RESERVATIONS (sans client pour test affectation)
@@ -81,13 +81,13 @@ INSERT INTO contrat (id_contrat, date_signature, montant_total, valide, reservat
 -- 9. PAIEMENTS
 -- ============================================================================
 INSERT INTO paiement (id_paiement, montant, date_paiement, mode_paiement, contrat_id_contrat) VALUES
-(1, 200.00, '2026-11-10', 'CARTE_BANCAIRE', 1),
+(1, 200.00, '2026-11-10', 'CARTE', 1),
 (2, 200.00, '2026-11-18', 'ESPECES', 1);
 
 -- ============================================================================
 -- 10. ASSOCIATIONS VEHICULE-EQUIPEMENT
 -- ============================================================================
-INSERT INTO vehicule_equipements (vehicule_id_vehicule, equipements_id_equipement) VALUES
+INSERT INTO vehicule_equipements (vehicules_id_vehicule, equipements_id_equipement) VALUES
 (1, 1),  -- Renault Clio a GPS
 (1, 2),  -- Renault Clio a Climatisation
 (2, 1),  -- Peugeot 308 a GPS

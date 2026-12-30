@@ -11,6 +11,7 @@ import tn.esprit.autoloc.autolocapi.web.dto.ClientNombreReservationsDTO;
 import tn.esprit.autoloc.autolocapi.web.dto.ClientDTO;
 import tn.esprit.autoloc.autolocapi.web.mapper.ClientMapper;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -33,6 +34,9 @@ public class ClientServiceImpl implements IClientService {
             throw new IllegalArgumentException("L'email du client est obligatoire");
         }
         Client client = clientMapper.toEntity(clientDTO);
+        if (client.getDateInscription() == null) {
+            client.setDateInscription(LocalDate.now());
+        }
         Client saved = clientRepository.save(client);
         return clientMapper.toDTO(saved);
     }
@@ -65,7 +69,9 @@ public class ClientServiceImpl implements IClientService {
         existant.setEmail(clientDTO.getEmail());
         existant.setTelephone(clientDTO.getTelephone());
         existant.setNumPermis(clientDTO.getNumPermis());
-        existant.setDateInscription(clientDTO.getDateInscription());
+        if (clientDTO.getDateInscription() != null) {
+            existant.setDateInscription(clientDTO.getDateInscription());
+        }
         Client updated = clientRepository.save(existant);
         return clientMapper.toDTO(updated);
     }

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Employe;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.EmployeDTO;
 
@@ -41,7 +42,8 @@ public class EmployeMapper {
     employe.setRole(dto.getRole());
     
     if (dto.getAgenceId() != null) {
-      Agence agence = agenceRepository.findById(dto.getAgenceId()).orElse(null);
+      Agence agence = agenceRepository.findById(dto.getAgenceId())
+          .orElseThrow(() -> new ResourceNotFoundException("Agence", dto.getAgenceId()));
       employe.setAgence(agence);
     }
     return employe;

@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.autolocapi.domain.Contrat;
+import tn.esprit.autoloc.autolocapi.domain.StatutReservation;
 import tn.esprit.autoloc.autolocapi.repository.IContratRepository;
 
 import java.time.LocalDate;
@@ -44,7 +45,9 @@ public class ContratSchedulerService {
         
         // Filtrer les contrats dont la réservation expire dans les 48 prochaines heures
         List<Contrat> contratsExpireSous48h = tousLesContrats.stream()
+                .filter(Contrat::isValide)
                 .filter(contrat -> contrat.getReservation() != null)
+                .filter(contrat -> contrat.getReservation().getStatut() == StatutReservation.CONFIRMEE)
                 .filter(contrat -> contrat.getReservation().getDateFin() != null)
                 .filter(contrat -> {
                     LocalDate dateFin = contrat.getReservation().getDateFin();

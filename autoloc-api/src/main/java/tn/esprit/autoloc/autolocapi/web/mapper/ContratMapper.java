@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.autolocapi.domain.Contrat;
 import tn.esprit.autoloc.autolocapi.domain.Reservation;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IReservationRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.ContratDTO;
 
@@ -42,7 +43,8 @@ public class ContratMapper {
     contrat.setValide(dto.isValide());
     
     if (dto.getReservationId() != null) {
-      Reservation reservation = reservationRepository.findById(dto.getReservationId()).orElse(null);
+      Reservation reservation = reservationRepository.findById(dto.getReservationId())
+          .orElseThrow(() -> new ResourceNotFoundException("Reservation", dto.getReservationId()));
       contrat.setReservation(reservation);
     }
     

@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.autolocapi.domain.Maintenance;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.MaintenanceDTO;
 
@@ -41,7 +42,8 @@ public class MaintenanceMapper {
     maintenance.setDescription(dto.getDescription());
     
     if (dto.getVehiculeId() != null) {
-      Vehicule vehicule = vehiculeRepository.findById(dto.getVehiculeId()).orElse(null);
+      Vehicule vehicule = vehiculeRepository.findById(dto.getVehiculeId())
+          .orElseThrow(() -> new ResourceNotFoundException("Vehicule", dto.getVehiculeId()));
       maintenance.setVehicule(vehicule);
     }
     

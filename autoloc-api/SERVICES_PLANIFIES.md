@@ -56,7 +56,7 @@ Service qui automatise la libération des véhicules et la clôture des réserva
 - **Cron Expression** : `0 0 1 * * *`
 
 ### Fonctionnalités
-✅ Identifie les réservations avec statut `EN_COURS` dont la date de fin est passée  
+✅ Identifie les réservations avec statut `CONFIRMEE` dont la date de fin est passée  
 ✅ Change le statut de la réservation à `TERMINEE`  
 ✅ Libère le véhicule associé en changeant son statut à `DISPONIBLE`  
 ✅ Enregistre les modifications en base de données  
@@ -75,10 +75,10 @@ Traitement de 3 réservation(s) terminée(s):
 ```
 
 ### Logique métier
-1. **Filtrage** : Ne traite que les réservations avec statut `EN_COURS` et date de fin < date actuelle
+1. **Filtrage** : Ne traite que les réservations avec statut `CONFIRMEE` et date de fin < date actuelle
 2. **Transaction** : Utilise `@Transactional` pour garantir la cohérence des données
 3. **Mise à jour** :
-   - Réservation : `EN_COURS` → `TERMINEE`
+   - Réservation : `CONFIRMEE` → `TERMINEE`
    - Véhicule : `LOUE` → `DISPONIBLE`
 
 ### Cas d'usage
@@ -174,7 +174,7 @@ Ajouter un contrôleur pour déclencher manuellement :
 
 ```java
 @RestController
-@RequestMapping("/api/test-scheduler")
+@RequestMapping("/test-scheduler") // /api est ajouté par server.servlet.context-path
 public class SchedulerTestController {
     
     @Autowired

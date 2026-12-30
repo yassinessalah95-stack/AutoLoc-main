@@ -4,12 +4,15 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.autolocapi.domain.*;
+import tn.esprit.autoloc.autolocapi.exception.ConflictException;
 import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.*;
 import tn.esprit.autoloc.autolocapi.web.dto.*;
 import tn.esprit.autoloc.autolocapi.web.mapper.*;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -25,6 +28,7 @@ public class AffectationServiceImpl implements IAffectationService {
 
     private final VehiculeMapper vehiculeMapper;
     private final ContratMapper contratMapper;
+    private final DisponibiliteVehiculeValidator disponibiliteValidator;
 
     // ── Service 1 : Affecter une réservation à un client ──────────────────────
     @Override
@@ -35,9 +39,15 @@ public class AffectationServiceImpl implements IAffectationService {
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", idReservation));
 
         // Chercher le client par nom et prénom
-        Client client = clientRepository.findByNomAndPrenom(nom, prenom)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Client avec nom '" + nom + "' et prénom '" + prenom + "' introuvable"));
+        List<Client> clients = clientRepository.findByNomAndPrenom(nom, prenom);
+        if (clients.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    "Client avec nom '" + nom + "' et prénom '" + prenom + "' introuvable");
+        }
+        if (clients.size() > 1) {
+            throw new ConflictException("Plusieurs clients portent le nom '" + nom + " " + prenom + "'");
+        }
+        Client client = clients.get(0);
 
         // Affecter le client à la réservation
         reservation.setClient(client);
@@ -77,16 +87,24 @@ public class AffectationServiceImpl implements IAffectationService {
     public VehiculeDTO affecterMaintenanceAvehicule(String description, String immatriculation) {
         // Récupérer le véhicule par immatriculation
         Vehicule vehicule = vehiculeRepository.findByImmatriculation(immatriculation)
-                .orElseThrow(() -> new IllegalArgumentException(
+                .orElseThrow(() -> new ResourceNotFoundException(
                         "Véhicule avec immatriculation '" + immatriculation + "' introuvable"));
+
+        if (vehicule.getStatut() == StatutVehicule.LOUE) {
+            throw new ConflictException("Un véhicule loué ne peut pas être mis en maintenance");
+        }
 
         // Créer la maintenance
         Maintenance maintenance = new Maintenance();
         maintenance.setDescription(description);
-        maintenance.setDateDebut(LocalDate.now());
+        LocalDate aujourdhui = LocalDate.now();
+        maintenance.setDateDebut(aujourdhui);
+        maintenance.setDateFin(aujourdhui); // fin provisoire, à modifier via PUT /maintenances/{id}
         maintenance.setVehicule(vehicule);
 
         maintenanceRepository.save(maintenance);
+        vehicule.setStatut(StatutVehicule.MAINTENANCE);
+        vehiculeRepository.save(vehicule);
 
         return vehiculeMapper.toDTO(vehicule);
     }
@@ -96,14 +114,21 @@ public class AffectationServiceImpl implements IAffectationService {
     @Transactional
     public ContratDTO affecterContratAReservation(LocalDate dateSignature, LocalDate dateDebut, LocalDate dateFin) {
         // Chercher une réservation par dates
-        Reservation reservation = reservationRepository.findByDateDebutAndDateFin(dateDebut, dateFin)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Aucune réservation trouvée entre " + dateDebut + " et " + dateFin));
+        disponibiliteValidator.verifierDates(dateDebut, dateFin);
+        List<Reservation> candidates = reservationRepository.findSansContrat(dateDebut, dateFin);
+        if (candidates.isEmpty()) {
+            throw new ResourceNotFoundException(
+                    "Aucune réservation sans contrat du " + dateDebut + " au " + dateFin);
+        }
+        if (candidates.size() > 1) {
+            throw new ConflictException("Plusieurs réservations sans contrat du " + dateDebut + " au " + dateFin);
+        }
+        Reservation reservation = candidates.get(0);
 
         // Créer le contrat
         Contrat contrat = new Contrat();
         contrat.setDateSignature(dateSignature);
-        contrat.setMontantTotal(java.math.BigDecimal.ZERO); // À calculer selon votre logique
+        contrat.setMontantTotal(calculerMontant(reservation));
         contrat.setValide(true);
         contrat.setReservation(reservation);
 
@@ -115,12 +140,17 @@ public class AffectationServiceImpl implements IAffectationService {
     @Override
     @Transactional
     public ReservationResponseDTO creerReservationEtContratAssocie(ReservationWithContratRequestDTO requestDTO) {
+        disponibiliteValidator.verifierDates(requestDTO.getDateDebut(), requestDTO.getDateFin());
+
         // Récupérer le véhicule et le client
         Vehicule vehicule = vehiculeRepository.findById(requestDTO.getVehiculeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Vehicule", requestDTO.getVehiculeId()));
 
         Client client = clientRepository.findById(requestDTO.getClientId())
                 .orElseThrow(() -> new ResourceNotFoundException("Client", requestDTO.getClientId()));
+
+        disponibiliteValidator.verifierDisponibilite(vehicule, requestDTO.getDateDebut(),
+                requestDTO.getDateFin(), requestDTO.getStatut(), null);
 
         // Créer la réservation
         Reservation reservation = new Reservation();
@@ -146,8 +176,18 @@ public class AffectationServiceImpl implements IAffectationService {
     }
 
     // ── Méthodes utilitaires ──────────────────────────────────────────────────
+    /** Tarif journalier x nombre de jours (au moins un jour facturé). */
+    private BigDecimal calculerMontant(Reservation reservation) {
+        if (reservation.getVehicule() == null) {
+            throw new ConflictException("La réservation n'a pas de véhicule : montant impossible à calculer");
+        }
+        long jours = Math.max(1, ChronoUnit.DAYS.between(reservation.getDateDebut(), reservation.getDateFin()));
+        return reservation.getVehicule().getTarifJournalier().multiply(BigDecimal.valueOf(jours));
+    }
+
     private ReservationResponseDTO buildReservationResponseDTO(Reservation reservation) {
-        return buildReservationResponseDTO(reservation, null);
+        return buildReservationResponseDTO(reservation,
+                reservation.getContrat() != null ? reservation.getContrat().getIdContrat() : null);
     }
 
     private ReservationResponseDTO buildReservationResponseDTO(Reservation reservation, Long contratId) {

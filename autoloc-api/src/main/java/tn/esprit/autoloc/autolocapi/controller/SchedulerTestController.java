@@ -16,7 +16,7 @@ import java.util.Map;
  * Permet de déclencher les tâches sans attendre leur heure d'exécution.
  */
 @RestController
-@RequestMapping("/api/test-scheduler")
+@RequestMapping("/test-scheduler") // le préfixe /api vient de server.servlet.context-path
 @RequiredArgsConstructor
 @Tag(name = "Test Schedulers", description = "Endpoints pour tester manuellement les services planifiés")
 public class SchedulerTestController {

@@ -33,7 +33,10 @@ public interface IVehiculeRepository extends JpaRepository<Vehicule, Long> {
               AND v.statut = tn.esprit.autoloc.autolocapi.domain.StatutVehicule.DISPONIBLE
               AND NOT EXISTS (
                   SELECT r.idReservation FROM Reservation r
-                  WHERE r.vehicule = v AND r.dateDebut <= :dateFin AND r.dateFin >= :dateDebut
+                  WHERE r.vehicule = v
+                    AND r.statut IN (tn.esprit.autoloc.autolocapi.domain.StatutReservation.EN_ATTENTE,
+                                     tn.esprit.autoloc.autolocapi.domain.StatutReservation.CONFIRMEE)
+                    AND r.dateDebut <= :dateFin AND r.dateFin >= :dateDebut
               )
             ORDER BY v.idVehicule
             """)

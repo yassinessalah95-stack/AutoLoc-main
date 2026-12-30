@@ -55,15 +55,17 @@ public class VehiculeServiceImpl implements IVehiculeService {
         if (vehiculeDTO.getTarifJournalier() != null && vehiculeDTO.getTarifJournalier().compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException("Le tarif journalier ne peut pas être négatif");
         }
+        Vehicule fromDTO = vehiculeMapper.toEntity(vehiculeDTO);
         existant.setImmatriculation(vehiculeDTO.getImmatriculation());
         existant.setMarque(vehiculeDTO.getMarque());
         existant.setModele(vehiculeDTO.getModele());
         existant.setCategorie(vehiculeDTO.getCategorie());
         existant.setTarifJournalier(vehiculeDTO.getTarifJournalier());
         existant.setStatut(vehiculeDTO.getStatut());
-        Vehicule fromDTO = vehiculeMapper.toEntity(vehiculeDTO);
         existant.setAgence(fromDTO.getAgence());
-        existant.setEquipements(fromDTO.getEquipements());
+        if (vehiculeDTO.getEquipementIds() != null) { // liste absente : équipements conservés ; liste vide : tous retirés
+            existant.setEquipements(fromDTO.getEquipements());
+        }
         Vehicule updated = vehiculeRepository.save(existant);
         return vehiculeMapper.toDTO(updated);
     }

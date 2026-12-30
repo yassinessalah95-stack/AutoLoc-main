@@ -14,7 +14,7 @@ import java.util.Optional;
 public interface IClientRepository extends JpaRepository<Client, Long> {
     Optional<Client> findByEmail(String email);
     Optional<Client> findByNumPermis(String numPermis);
-    Optional<Client> findByNomAndPrenom(String nom, String prenom);
+    List<Client> findByNomAndPrenom(String nom, String prenom);
     boolean existsByEmail(String email);
     boolean existsByNumPermis(String numPermis);
 

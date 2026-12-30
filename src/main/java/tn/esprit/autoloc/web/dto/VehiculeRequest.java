@@ -2,6 +2,7 @@ package tn.esprit.autoloc.web.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -29,6 +30,7 @@ public record VehiculeRequest(
 
         @NotNull(message = "Le tarif journalier est obligatoire")
         @DecimalMin(value = "0.0", inclusive = false, message = "Le tarif journalier doit etre strictement positif")
+        @Digits(integer = 8, fraction = 2, message = "Tarif journalier : 8 chiffres entiers et 2 decimales au maximum")
         @Schema(example = "85.00") BigDecimal tarifJournalier,
 
         @NotNull(message = "Le statut est obligatoire")

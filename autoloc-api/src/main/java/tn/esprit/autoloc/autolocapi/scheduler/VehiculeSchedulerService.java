@@ -73,7 +73,9 @@ public class VehiculeSchedulerService {
                 
                 // Libérer le véhicule associé
                 Vehicule vehicule = reservation.getVehicule();
-                if (vehicule != null) {
+                // Un véhicule en maintenance, ou déjà reparti en location, n'est pas libéré
+                if (vehicule != null && vehicule.getStatut() == StatutVehicule.LOUE
+                        && !reservationRepository.existsLocationEnCours(vehicule.getIdVehicule(), aujourdhui)) {
                     StatutVehicule ancienStatut = vehicule.getStatut();
                     vehicule.setStatut(StatutVehicule.DISPONIBLE);
                     vehiculeRepository.save(vehicule);

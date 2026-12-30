@@ -25,8 +25,7 @@
 **Valeurs**:
 - `DISPONIBLE` - Véhicule disponible pour location
 - `LOUE` - Véhicule actuellement loué
-- `EN_MAINTENANCE` - Véhicule en maintenance
-- `HORS_SERVICE` - Véhicule hors service
+- `MAINTENANCE` - Véhicule en maintenance
 
 **Utilisé dans**:
 - `VehiculeSchedulerService` - Change le statut à `DISPONIBLE` après fin de location
@@ -38,9 +37,8 @@
 **Fichier**: `domain/CategorieVehicule.java`
 
 **Valeurs**:
-- `ECONOMIQUE` - Voitures économiques
-- `CONFORT` - Voitures confortables
-- `LUXE` - Voitures de luxe
+- `CITADINE` - Petites voitures de ville
+- `BERLINE` - Berlines
 - `UTILITAIRE` - Véhicules utilitaires
 - `SUV` - SUV et 4x4
 
@@ -54,8 +52,7 @@
 
 **Valeurs**:
 - `ESPECES` - Paiement en espèces
-- `CARTE_BANCAIRE` - Carte bancaire
-- `CHEQUE` - Chèque
+- `CARTE` - Carte bancaire
 - `VIREMENT` - Virement bancaire
 
 **Utilisé dans**:
@@ -67,9 +64,8 @@
 **Fichier**: `domain/RoleEmploye.java`
 
 **Valeurs**:
-- `GERANT` - Gérant d'agence
+- `MANAGER` - Responsable d'agence
 - `AGENT` - Agent de location
-- `TECHNICIEN` - Technicien maintenance
 
 **Utilisé dans**:
 - `Employe` entity - Champ `role`
@@ -86,7 +82,7 @@
    - `dateFin < aujourd'hui`
 2. Change statut:
    - Réservation: `CONFIRMEE` → `TERMINEE`
-   - Véhicule: `LOUE` → `DISPONIBLE`
+   - Véhicule: `LOUE` → `DISPONIBLE` (sauf s'il est déjà reparti en location)
 
 **Flux complet**:
 ```
@@ -113,8 +109,6 @@ TERMINEE (fin de location)
 {
   "dateDebut": "2026-10-10",
   "dateFin": "2026-10-15",
-  "lieuDepart": "Tunis",
-  "lieuRetour": "Tunis",
   "statut": "CONFIRMEE",
   "clientId": 1,
   "vehiculeId": 1
@@ -124,7 +118,7 @@ TERMINEE (fin de location)
 ### Changer statut véhicule
 ```json
 {
-  "statut": "LOUE"  // ou DISPONIBLE, EN_MAINTENANCE, HORS_SERVICE
+  "statut": "LOUE"  // ou DISPONIBLE, MAINTENANCE
 }
 ```
 

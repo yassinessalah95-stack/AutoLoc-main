@@ -88,7 +88,7 @@ Aller dans la section **"Affectations"**
 }
 ```
 
-✅ Une maintenance est créée et liée au véhicule TN123
+✅ Une maintenance est créée et liée au véhicule TN123, qui passe au statut `MAINTENANCE`
 
 ---
 
@@ -106,14 +106,14 @@ Aller dans la section **"Affectations"**
 {
   "idContrat": 2,
   "dateSignature": "2026-11-10",
-  "montantTotal": 0.00,
+  "montantTotal": 320.00,
   "valide": true,
   "reservationId": 3,
   "paiements": []
 }
 ```
 
-✅ Un contrat est créé pour la réservation du 01/12 au 05/12
+✅ Un contrat est créé pour la réservation du 01/12 au 05/12 (4 jours x 80.00)
 
 ---
 
@@ -169,7 +169,7 @@ LEFT JOIN client c ON r.client_id_client = c.id_client;
 -- Voir les véhicules avec leurs équipements
 SELECT v.immatriculation, e.libelle
 FROM vehicule v
-JOIN vehicule_equipements ve ON v.id_vehicule = ve.vehicule_id_vehicule
+JOIN vehicule_equipements ve ON v.id_vehicule = ve.vehicules_id_vehicule
 JOIN equipement e ON ve.equipements_id_equipement = e.id_equipement
 WHERE v.id_vehicule = 1;
 

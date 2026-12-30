@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.autolocapi.domain.Client;
 import tn.esprit.autoloc.autolocapi.domain.Reservation;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IClientRepository;
 import tn.esprit.autoloc.autolocapi.repository.IVehiculeRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.ReservationDTO;
@@ -47,12 +48,14 @@ public class ReservationMapper {
     reservation.setStatut(dto.getStatut());
     
     if (dto.getVehiculeId() != null) {
-      Vehicule vehicule = vehiculeRepository.findById(dto.getVehiculeId()).orElse(null);
+      Vehicule vehicule = vehiculeRepository.findById(dto.getVehiculeId())
+          .orElseThrow(() -> new ResourceNotFoundException("Vehicule", dto.getVehiculeId()));
       reservation.setVehicule(vehicule);
     }
     
     if (dto.getClientId() != null) {
-      Client client = clientRepository.findById(dto.getClientId()).orElse(null);
+      Client client = clientRepository.findById(dto.getClientId())
+          .orElseThrow(() -> new ResourceNotFoundException("Client", dto.getClientId()));
       reservation.setClient(client);
     }
     

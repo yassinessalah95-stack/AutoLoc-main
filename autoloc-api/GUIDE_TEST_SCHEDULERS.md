@@ -13,11 +13,11 @@ Tester les deux services planifiés créés pour AutoLoc :
 Avant de tester, vous devez avoir en base de données :
 
 #### Pour tester ContratSchedulerService :
-- ✅ Au moins 1 contrat avec `dateFin` dans les 2 prochains jours
-- ✅ Au moins 1 réservation associée au contrat
+- ✅ Au moins 1 contrat valide
+- ✅ Sa réservation, `CONFIRMEE`, se termine dans les 2 prochains jours
 
 #### Pour tester VehiculeSchedulerService :
-- ✅ Au moins 1 réservation avec statut `EN_COURS`
+- ✅ Au moins 1 réservation avec statut `CONFIRMEE`
 - ✅ Date de fin de la réservation **avant aujourd'hui** (date passée)
 - ✅ Un véhicule associé à cette réservation
 
@@ -25,70 +25,17 @@ Avant de tester, vous devez avoir en base de données :
 
 ## 🔧 Étape 1 : Créer les données de test
 
-### Option A : Via SQL (MySQL Workbench)
+### Option A : Via SQL (MySQL Workbench ou phpMyAdmin)
 
-```sql
--- 1. Créer un client pour les tests
-INSERT INTO client (nom, prenom, num_permis, email, adresse, code_postal, telephone)
-VALUES ('Dupont', 'Jean', 'PERMIS123456', 'jean.dupont@test.com', '123 Rue Test', '1000', '12345678');
-
-SET @clientId = LAST_INSERT_ID();
-
--- 2. Vérifier qu'on a un véhicule disponible
-SELECT id, immatriculation, statut FROM vehicule LIMIT 1;
-
--- Supposons que le véhicule a l'ID 1
-SET @vehiculeId = 1;
-
--- 3. Créer une réservation TERMINÉE (date passée)
-INSERT INTO reservation (date_debut, date_fin, lieu_depart, lieu_retour, statut, client_id, vehicule_id)
-VALUES (
-    DATE_SUB(CURDATE(), INTERVAL 5 DAY),  -- Il y a 5 jours
-    DATE_SUB(CURDATE(), INTERVAL 1 DAY),  -- Hier
-    'Tunis Centre',
-    'Tunis Centre',
-    'EN_COURS',  -- On le laisse EN_COURS pour que le scheduler le termine
-    @clientId,
-    @vehiculeId
-);
-
-SET @reservationId = LAST_INSERT_ID();
-
--- 4. Mettre le véhicule en statut LOUE
-UPDATE vehicule SET statut = 'LOUE' WHERE id = @vehiculeId;
-
--- 5. Créer un contrat expirant dans 2 jours
-INSERT INTO contrat (numero_contrat, date_signature, date_debut, date_fin, montant_total, conditions, reservation_id)
-VALUES (
-    CONCAT('CONT-', UNIX_TIMESTAMP()),
-    CURDATE(),
-    CURDATE(),
-    DATE_ADD(CURDATE(), INTERVAL 2 DAY),  -- Dans 2 jours
-    500.00,
-    'Test contrat expiration',
-    @reservationId
-);
-
--- 6. Vérifier les données créées
-SELECT 
-    r.id AS reservation_id,
-    r.date_fin AS reservation_date_fin,
-    r.statut AS reservation_statut,
-    v.immatriculation,
-    v.statut AS vehicule_statut,
-    c.id AS contrat_id,
-    c.date_fin AS contrat_date_fin
-FROM reservation r
-LEFT JOIN vehicule v ON r.vehicule_id = v.id
-LEFT JOIN contrat c ON c.reservation_id = r.id
-WHERE r.id = @reservationId;
-```
+Exécuter le fichier `src/main/resources/data-test-schedulers.sql`. Il crée les clients, véhicules,
+réservations et contrats nécessaires aux deux services, et peut être réexécuté sans risque :
+il ne supprime que ses propres données de test.
 
 ### Option B : Via Swagger UI
 
 1. Créer un client avec `POST /api/clients`
-2. Créer une réservation avec `POST /api/reservations` (mettez une date de fin **hier**)
-3. Créer un contrat avec `POST /api/contrats` (mettez une date de fin **dans 2 jours**)
+2. Créer une réservation avec `POST /api/reservations` (statut `CONFIRMEE`, date de fin **hier**)
+3. Créer un contrat avec `POST /api/contrats` pour une réservation `CONFIRMEE` qui se termine **dans 2 jours**
 
 ---
 
@@ -202,20 +149,22 @@ Cherchez les lignes commençant par :
 
 ```sql
 -- Vérifier que la réservation est passée à TERMINEE
-SELECT id, date_fin, statut 
+SELECT id_reservation, date_fin, statut 
 FROM reservation 
 WHERE statut = 'TERMINEE';
 
 -- Vérifier que le véhicule est DISPONIBLE
-SELECT id, immatriculation, statut 
+SELECT id_vehicule, immatriculation, statut 
 FROM vehicule 
 WHERE statut = 'DISPONIBLE';
 
 -- Vérifier les contrats expirant bientôt
-SELECT id, numero_contrat, date_fin, 
-       DATEDIFF(date_fin, CURDATE()) AS jours_restants
-FROM contrat
-WHERE date_fin BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 2 DAY);
+SELECT c.id_contrat, r.date_fin,
+       DATEDIFF(r.date_fin, CURDATE()) AS jours_restants
+FROM contrat c
+JOIN reservation r ON c.reservation_id_reservation = r.id_reservation
+WHERE c.valide = true AND r.statut = 'CONFIRMEE'
+  AND r.date_fin BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 2 DAY);
 ```
 
 ### 3. Vérifier via Swagger (Alternative)
@@ -266,15 +215,15 @@ Résultat de la requête montrant :
 ## 🐛 Dépannage
 
 ### Problème 1 : "Aucune réservation à terminer"
-**Cause** : Pas de réservation avec date de fin passée et statut EN_COURS
+**Cause** : Pas de réservation avec date de fin passée et statut CONFIRMEE
 
 **Solution** :
 ```sql
 -- Créer une réservation avec date passée
 UPDATE reservation 
 SET date_fin = DATE_SUB(CURDATE(), INTERVAL 1 DAY),
-    statut = 'EN_COURS'
-WHERE id = <votre_reservation_id>;
+    statut = 'CONFIRMEE'
+WHERE id_reservation = <votre_reservation_id>;
 ```
 
 ### Problème 2 : "Aucun contrat n'expire dans les 48h"
@@ -282,10 +231,11 @@ WHERE id = <votre_reservation_id>;
 
 **Solution** :
 ```sql
--- Modifier la date de fin d'un contrat existant
-UPDATE contrat 
-SET date_fin = DATE_ADD(CURDATE(), INTERVAL 1 DAY)
-WHERE id = <votre_contrat_id>;
+-- Modifier la date de fin de la réservation liée à un contrat existant
+UPDATE reservation r
+JOIN contrat c ON c.reservation_id_reservation = r.id_reservation
+SET r.date_fin = DATE_ADD(CURDATE(), INTERVAL 1 DAY), r.statut = 'CONFIRMEE'
+WHERE c.id_contrat = <votre_contrat_id>;
 ```
 
 ### Problème 3 : Erreur 500 Internal Server Error

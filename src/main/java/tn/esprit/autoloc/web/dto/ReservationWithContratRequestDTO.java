@@ -1,6 +1,7 @@
 package tn.esprit.autoloc.web.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import java.math.BigDecimal;
@@ -13,6 +14,7 @@ public record ReservationWithContratRequestDTO(
         @NotNull(message = "Le client est obligatoire") @Schema(example = "1") Long clientId,
         @NotNull(message = "Le vehicule est obligatoire") @Schema(example = "1") Long vehiculeId,
         @NotNull(message = "La date de signature est obligatoire") @Schema(example = "2027-05-20") LocalDate dateSignature,
+        @Digits(integer = 8, fraction = 2, message = "Montant total : 8 chiffres entiers et 2 decimales au maximum")
         @PositiveOrZero(message = "Le montant total ne peut pas etre negatif")
         @Schema(description = "Facultatif : calcule (tarif journalier x jours) si absent", example = "340.00")
         BigDecimal montantTotal) {

@@ -12,13 +12,14 @@ public record AgenceRequest(
         @Schema(example = "Agence Djerba Centre") String nom,
 
         @NotBlank(message = "La ville est obligatoire")
-        @Size(max = 100, message = "La ville ne doit pas depasser 100 caracteres")
+        @Size(max = 50, message = "La ville ne doit pas depasser 50 caracteres")
         @Schema(example = "Houmt Souk") String ville,
 
         @NotBlank(message = "L'adresse est obligatoire")
-        @Size(max = 255, message = "L'adresse ne doit pas depasser 255 caracteres")
+        @Size(max = 150, message = "L'adresse ne doit pas depasser 150 caracteres")
         @Schema(example = "12 avenue Habib Bourguiba") String adresse,
 
+        @NotBlank(message = "Le telephone est obligatoire")
         @Pattern(regexp = "^[0-9]{8}$", message = "Le telephone doit contenir 8 chiffres")
         @Schema(example = "75123456") String telephone) {
 }

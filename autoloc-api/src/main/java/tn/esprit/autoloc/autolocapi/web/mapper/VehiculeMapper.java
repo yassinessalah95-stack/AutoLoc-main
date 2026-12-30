@@ -5,6 +5,7 @@ import org.springframework.stereotype.Component;
 import tn.esprit.autoloc.autolocapi.domain.Agence;
 import tn.esprit.autoloc.autolocapi.domain.Equipement;
 import tn.esprit.autoloc.autolocapi.domain.Vehicule;
+import tn.esprit.autoloc.autolocapi.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.autolocapi.repository.IAgenceRepository;
 import tn.esprit.autoloc.autolocapi.repository.IEquipementRepository;
 import tn.esprit.autoloc.autolocapi.web.dto.VehiculeDTO;
@@ -54,12 +55,16 @@ public class VehiculeMapper {
     vehicule.setStatut(dto.getStatut());
     
     if (dto.getAgenceId() != null) {
-      Agence agence = agenceRepository.findById(dto.getAgenceId()).orElse(null);
+      Agence agence = agenceRepository.findById(dto.getAgenceId())
+          .orElseThrow(() -> new ResourceNotFoundException("Agence", dto.getAgenceId()));
       vehicule.setAgence(agence);
     }
     
     if (dto.getEquipementIds() != null) {
       List<Equipement> equipements = equipementRepository.findAllById(dto.getEquipementIds());
+      if (equipements.size() != dto.getEquipementIds().stream().distinct().count()) {
+        throw new ResourceNotFoundException("Un ou plusieurs équipements sont introuvables : " + dto.getEquipementIds());
+      }
       vehicule.setEquipements(equipements);
     }
     

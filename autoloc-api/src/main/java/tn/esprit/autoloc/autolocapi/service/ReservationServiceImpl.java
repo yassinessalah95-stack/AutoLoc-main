@@ -18,6 +18,7 @@ public class ReservationServiceImpl implements IReservationService {
 
     private final IReservationRepository reservationRepository;
     private final ReservationMapper reservationMapper;
+    private final DisponibiliteVehiculeValidator disponibiliteValidator;
 
     @Override
     public ReservationDTO create(ReservationDTO reservationDTO) {
@@ -25,12 +26,10 @@ public class ReservationServiceImpl implements IReservationService {
             throw new IllegalArgumentException(
                     "Une nouvelle réservation ne doit pas avoir d'identifiant");
         }
-        if (reservationDTO.getDateFin() != null && reservationDTO.getDateDebut() != null
-                && reservationDTO.getDateFin().isBefore(reservationDTO.getDateDebut())) {
-            throw new IllegalArgumentException(
-                    "La date de fin ne peut pas être antérieure à la date de début");
-        }
+        disponibiliteValidator.verifierDates(reservationDTO.getDateDebut(), reservationDTO.getDateFin());
         Reservation reservation = reservationMapper.toEntity(reservationDTO);
+        disponibiliteValidator.verifierDisponibilite(reservation.getVehicule(), reservation.getDateDebut(),
+                reservation.getDateFin(), reservation.getStatut(), null);
         Reservation saved = reservationRepository.save(reservation);
         return reservationMapper.toDTO(saved);
     }
@@ -52,15 +51,14 @@ public class ReservationServiceImpl implements IReservationService {
     public ReservationDTO update(Long id, ReservationDTO reservationDTO) {
         Reservation existant = reservationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation", id));
-        if (reservationDTO.getDateFin() != null && reservationDTO.getDateDebut() != null
-                && reservationDTO.getDateFin().isBefore(reservationDTO.getDateDebut())) {
-            throw new IllegalArgumentException(
-                    "La date de fin ne peut pas être antérieure à la date de début");
-        }
+        disponibiliteValidator.verifierDates(reservationDTO.getDateDebut(), reservationDTO.getDateFin());
+        Reservation fromDTO = reservationMapper.toEntity(reservationDTO);
+        disponibiliteValidator.verifierDisponibilite(fromDTO.getVehicule(), fromDTO.getDateDebut(),
+                fromDTO.getDateFin(), fromDTO.getStatut(), id);
+
         existant.setDateDebut(reservationDTO.getDateDebut());
         existant.setDateFin(reservationDTO.getDateFin());
         existant.setStatut(reservationDTO.getStatut());
-        Reservation fromDTO = reservationMapper.toEntity(reservationDTO);
         existant.setVehicule(fromDTO.getVehicule());
         existant.setClient(fromDTO.getClient());
         Reservation updated = reservationRepository.save(existant);
